@@ -141,7 +141,10 @@ async function openTerm(st, i) {
 }
 async function sendResults(st, items) {
   const tabs = await chrome.tabs.query({
-    url: "https://*.facebook-group-finder.pages.dev/*",
+    url: [
+      "https://*.chatgpt.site/*",
+      "https://*.facebook-group-finder.pages.dev/*",
+    ],
   });
   for (const tab of tabs) {
     try {
