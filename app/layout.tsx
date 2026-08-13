@@ -6,11 +6,11 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "VietGroup Radar · 越南社群市場情報",
-  description: "專為台越商務團隊設計的 Facebook 社團研究、分類與雲端整理工作台。",
+  title: "社團雷達 · Facebook 社團名單整理系統",
+  description: "透過您已登入的 Chrome 搜尋 Facebook 社團，去重、分類並匯出名單。",
   icons: { icon: "/favicon.svg" },
-  openGraph: { title: "VietGroup Radar", description: "從社群訊號，看見越南市場機會。", images: ["/og.png"] },
-  twitter: { card: "summary_large_image", title: "VietGroup Radar", description: "從社群訊號，看見越南市場機會。", images: ["/og.png"] },
+  openGraph: { title: "社團雷達", description: "Facebook 社團研究、去重與名單整理工作台。" },
+  twitter: { card: "summary", title: "社團雷達", description: "Facebook 社團研究、去重與名單整理工作台。" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

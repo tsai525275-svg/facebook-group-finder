@@ -1,11 +1,1 @@
-{
-  "manifest_version": 3,
-  "name": "VietGroup Radar Search Assistant",
-  "version": "0.1.0",
-  "description": "在使用者已登入的 Facebook 中執行社團研究，不傳送 Cookie 或密碼。",
-  "permissions": ["storage", "tabs"],
-  "host_permissions": ["https://www.facebook.com/*", "https://*/*"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{ "matches": ["https://www.facebook.com/search/groups/*"], "js": ["content.js"] }],
-  "action": { "default_popup": "popup.html", "default_title": "VietGroup Radar" }
-}
+{"manifest_version":3,"name":"社團雷達搜尋助手","version":"2.0.0","description":"在已登入 Facebook 的 Chrome 搜尋公開可見社團資訊。","permissions":["storage","tabs","scripting","alarms"],"host_permissions":["https://www.facebook.com/*","https://*.facebook-group-finder.pages.dev/*"],"background":{"service_worker":"background.js"},"content_scripts":[{"matches":["https://*.facebook-group-finder.pages.dev/*"],"js":["bridge.js"],"run_at":"document_start"},{"matches":["https://www.facebook.com/search/groups/*"],"js":["collector.js"],"run_at":"document_idle"}],"action":{"default_popup":"popup.html","default_title":"社團雷達"}}

@@ -1,32 +1,5 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
-
-const root = new URL("../", import.meta.url);
-
-async function render(path = "/") {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-  return worker.fetch(new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
-}
-
-test("renders the branded VietGroup Radar application", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(html, /VietGroup/);
-  assert.match(html, /從社群訊號/);
-  assert.match(html, /歡迎回來/);
-  assert.doesNotMatch(html, /codex-preview|SkeletonPreview|react-loading-skeleton/);
-});
-
-test("ships a privacy-preserving browser helper", async () => {
-  const [manifest, content] = await Promise.all([
-    readFile(new URL("../extension/manifest.json", root), "utf8"),
-    readFile(new URL("../extension/content.js", root), "utf8"),
-  ]);
-  assert.match(manifest, /VietGroup Radar Search Assistant/);
-  assert.match(content, /\/groups\//);
-  assert.doesNotMatch(content, /cookie|password|localStorage/i);
-});
+import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import test from "node:test";const root=new URL("../",import.meta.url);
+async function render(){const u=new URL("../dist/server/index.js",import.meta.url);u.searchParams.set("test",`${process.pid}-${Date.now()}`);const{default:w}=await import(u.href);return w.fetch(new Request("http://localhost/",{headers:{accept:"text/html"}}),{ASSETS:{fetch:async()=>new Response("Not found",{status:404})}},{waitUntil(){},passThroughOnException(){}})}
+test("renders the production application shell",async()=>{const r=await render();assert.equal(r.status,200);const h=await r.text();assert.match(h,/社團雷達|載入中/);assert.doesNotMatch(h,/codex-preview|SkeletonPreview|react-loading-skeleton/)})
+test("ships a privacy-preserving browser helper",async()=>{const[m,b,c]=await Promise.all([readFile(new URL("extension/manifest.json",root),"utf8"),readFile(new URL("extension/background.js",root),"utf8"),readFile(new URL("extension/collector.js",root),"utf8")]);assert.match(m,/社團雷達搜尋助手/);assert.match(b,/START/);assert.match(c,/\/groups\//);assert.doesNotMatch(c,/cookie|password|localStorage/i)})
+test("bridge provides acknowledgement and result delivery",async()=>{const[b,g]=await Promise.all([readFile(new URL("extension/bridge.js",root),"utf8"),readFile(new URL("extension/background.js",root),"utf8")]);assert.match(b,/COMMAND_RESPONSE|response|requestId/);assert.match(g,/STATUS/);assert.match(g,/RESULTS/)})

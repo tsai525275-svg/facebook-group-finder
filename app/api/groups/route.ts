@@ -1,27 +1,5 @@
-import { desc, eq } from "drizzle-orm";
-import { getDb } from "../../../db";
-import { groups } from "../../../db/schema";
-
-const ORG = "default-org";
-const normalize = (value: string) => {
-  try { const url = new URL(value); return `https://www.facebook.com${url.pathname.replace(/\/+$/, "")}/`; } catch { return value.trim(); }
-};
-
-export async function GET() {
-  const db = getDb();
-  return Response.json({ groups: await db.select().from(groups).where(eq(groups.organizationId, ORG)).orderBy(desc(groups.memberCount)).limit(5000) });
-}
-
-export async function POST(request: Request) {
-  const body = await request.json() as { items?: Array<Record<string, unknown>>; taskId?: number };
-  if (!Array.isArray(body.items)) return Response.json({ error: "items array is required" }, { status: 400 });
-  const db = getDb(); let accepted = 0;
-  for (const item of body.items.slice(0, 500)) {
-    const facebookUrl = normalize(String(item.facebookUrl || ""));
-    const originalName = String(item.originalName || "").trim();
-    if (!facebookUrl.includes("facebook.com/groups/") || !originalName) continue;
-    await db.insert(groups).values({ organizationId: ORG, taskId: body.taskId || null, facebookUrl, originalName, chineseName: String(item.chineseName || "") || null, region: String(item.region || "全越南／未明確"), category: String(item.category || "越南投資／房地產"), memberCount: Number(item.memberCount) || null, visibility: String(item.visibility || "") || null, sourceKeyword: String(item.sourceKeyword || "") || null }).onConflictDoUpdate({ target: [groups.organizationId, groups.facebookUrl], set: { originalName, memberCount: Number(item.memberCount) || null, region: String(item.region || "全越南／未明確"), sourceKeyword: String(item.sourceKeyword || "") || null } });
-    accepted++;
-  }
-  return Response.json({ accepted });
-}
+import {desc,eq,sql} from "drizzle-orm";import {getDb} from "../../../db";import {groups,tasks} from "../../../db/schema";import {currentUser,jsonError} from "../_lib";
+const norm=(v:string)=>{try{const u=new URL(v);const m=u.pathname.match(/\/groups\/([^/?]+)/);return m?`https://www.facebook.com/groups/${m[1]}/`:""}catch{return ""}};
+const classify=(n:string)=>({region:/hà nội/i.test(n)?"河內":/hồ chí minh|sài gòn/i.test(n)?"胡志明市":/đà nẵng/i.test(n)?"峴港":/bình dương/i.test(n)?"平陽省":"全越南／未明確",category:/bất động sản|nhà đất|real estate/i.test(n)?"房地產":/đầu tư|investment/i.test(n)?"投資":"其他"});
+export async function GET(r:Request){const u=await currentUser(r);if(!u)return jsonError("未登入",401);return Response.json({groups:await getDb().select().from(groups).where(eq(groups.organizationId,u.organizationId)).orderBy(desc(groups.memberCount)).limit(5000)})}
+export async function POST(r:Request){const u=await currentUser(r);if(!u)return jsonError("未登入",401);const b=await r.json() as {taskId?:number;items?:Array<Record<string,unknown>>};if(!Array.isArray(b.items))return jsonError("缺少結果");let accepted=0;for(const x of b.items.slice(0,1000)){const url=norm(String(x.facebookUrl||"")),name=String(x.originalName||"").trim();if(!url||!name)continue;const c=classify(name);await getDb().insert(groups).values({organizationId:u.organizationId,taskId:b.taskId||null,facebookUrl:url,originalName:name,chineseName:String(x.chineseName||"")||null,region:c.region,category:c.category,memberCount:Number(x.memberCount)||null,visibility:String(x.visibility||""),activity:String(x.activity||""),sourceKeyword:String(x.sourceKeyword||""),discoveredAt:new Date()}).onConflictDoUpdate({target:[groups.organizationId,groups.facebookUrl],set:{originalName:name,memberCount:Number(x.memberCount)||null,visibility:String(x.visibility||""),activity:String(x.activity||""),sourceKeyword:String(x.sourceKeyword||"")}});accepted++}if(b.taskId)await getDb().update(tasks).set({foundCount:sql`${tasks.foundCount}+${accepted}`,status:"completed",updatedAt:new Date()}).where(eq(tasks.id,b.taskId));return Response.json({accepted})}
